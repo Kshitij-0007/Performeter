@@ -1,0 +1,27 @@
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Local IDE settings
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+
+# Local configuration, logs and temporary files
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+*.log
+*.jsonl
+*.tmp
+Thumbs.db
+Desktop.ini

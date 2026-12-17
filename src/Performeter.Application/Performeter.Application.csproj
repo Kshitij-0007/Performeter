@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Performeter.Core/Performeter.Core.csproj" />
+  </ItemGroup>
+</Project>
