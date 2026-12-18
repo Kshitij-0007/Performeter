@@ -1,0 +1,106 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Performeter.Desktop.Clients">
+    <Style x:Key="Inputs" TargetType="StackPanel">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Busy}" Value="True">
+                <Setter Property="IsEnabled" Value="False"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <DataTemplate x:Key="Run">
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,14">
+            <Button Content="Send" Style="{StaticResource Primary}" Command="{Binding SendCommand}"/>
+            <Button Content="Cancel" Command="{Binding CancelCommand}" Margin="8,0,0,0"
+                    Visibility="{Binding Busy, Converter={StaticResource Visible}}"/>
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Rest}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Style="{StaticResource Inputs}">
+                    <TextBlock Text="Request URL" Style="{StaticResource Sub}" Margin="0,0,0,6"/>
+                    <DockPanel>
+                        <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Width="120" Margin="0,0,10,0"/>
+                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="URL"/>
+                    </DockPanel>
+                    <TextBlock Text="Headers · one Name: Value per line" Style="{StaticResource Sub}" Margin="0,12,0,6"/>
+                    <TextBox Style="{StaticResource Editor}" Text="{Binding Headers, UpdateSourceTrigger=PropertyChanged}" Height="66"/>
+                    <TextBlock Text="Request body" Style="{StaticResource Sub}" Margin="0,12,0,6"/>
+                    <TextBox Style="{StaticResource Editor}" Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" Height="90"/>
+                </StackPanel>
+                <ContentPresenter DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource Run}"/>
+                <TextBlock DockPanel.Dock="Top" Text="Response" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+                <TextBox Style="{StaticResource Editor}" Text="{Binding Response, Mode=OneWay}" IsReadOnly="True"/>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Grpc}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Style="{StaticResource Inputs}">
+                    <TextBlock Text="Server · host:port" Style="{StaticResource Sub}" Margin="0,0,0,6"/>
+                    <DockPanel>
+                        <CheckBox DockPanel.Dock="Right" Content="Use TLS" IsChecked="{Binding Tls}" Margin="14,0" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Server"/>
+                    </DockPanel>
+                    <TextBlock Text="RPC · package.Service/Method · leave empty to list services" Style="{StaticResource Sub}" Margin="0,12,0,6"/>
+                    <TextBox Text="{Binding Method, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="RPC"/>
+                    <TextBlock Text="JSON message" Style="{StaticResource Sub}" Margin="0,12,0,6"/>
+                    <TextBox Style="{StaticResource Editor}" Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" Height="115"/>
+                </StackPanel>
+                <ContentPresenter DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource Run}"/>
+                <TextBlock DockPanel.Dock="Top" Text="Response · requires grpcurl and server reflection" Style="{StaticResource Sub}" Margin="0,0,0,8"/>
+                <TextBox Style="{StaticResource Editor}" Text="{Binding Response, Mode=OneWay}" IsReadOnly="True"/>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Assistant}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Style="{StaticResource Inputs}">
+                    <TextBlock Text="LM Studio · loopback URL ending in /v1/chat/completions" Style="{StaticResource Sub}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Endpoint, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="LM Studio URL"/>
+                    <TextBlock Text="Model identifier" Style="{StaticResource Sub}" Margin="0,12,0,6"/>
+                    <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Model"/>
+                    <TextBlock Text="Message" Style="{StaticResource Sub}" Margin="0,12,0,6"/>
+                    <TextBox Style="{StaticResource Editor}" Text="{Binding Prompt, UpdateSourceTrigger=PropertyChanged}" Height="92"/>
+                </StackPanel>
+                <DockPanel DockPanel.Dock="Top">
+                    <Button DockPanel.Dock="Right" Content="New conversation" Command="{Binding ClearCommand}" VerticalAlignment="Center">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Style.Triggers><DataTrigger Binding="{Binding Busy}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource Run}"/>
+                </DockPanel>
+                <TextBox Style="{StaticResource Editor}" FontFamily="Segoe UI" Text="{Binding Transcript, Mode=OneWay}" IsReadOnly="True"/>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Containers}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding RefreshCommand}"/>
+                    <TextBlock Text="Docker · current context" Style="{StaticResource Heading}"/>
+                </DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,15,0,0">
+                    <Button Content="Start" Command="{Binding ChangeCommand}" CommandParameter="Start" Style="{StaticResource Primary}"/>
+                    <Button Content="Restart" Command="{Binding ChangeCommand}" CommandParameter="Restart" Margin="10,0"/>
+                    <Button Content="Stop" Command="{Binding ChangeCommand}" CommandParameter="Stop" Style="{StaticResource Danger}"/>
+                </StackPanel>
+                <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}"/>
+                        <DataGridTextColumn Header="Image" Binding="{Binding Image}"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}"/>
+                        <DataGridTextColumn Header="Ports" Binding="{Binding Ports}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

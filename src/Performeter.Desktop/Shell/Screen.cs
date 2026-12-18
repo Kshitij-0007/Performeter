@@ -47,6 +47,10 @@ public abstract partial class Screen(string title, string icon, ILogger logger) 
             Status = error switch
             {
                 InvalidOperationException or ArgumentException or TimeoutException => error.Message,
+                System.Text.Json.JsonException => "Invalid JSON. Check the request or service response.",
+                System.Net.Http.HttpRequestException => "Connection failed. Check the endpoint and TLS settings.",
+                OperationCanceledException => "The request timed out.",
+                FormatException => "Check the request format and headers.",
                 UnauthorizedAccessException or Win32Exception { NativeErrorCode: 5 } => "Access denied by Windows.",
                 FileNotFoundException or DirectoryNotFoundException => "The selected path is unavailable.",
                 IOException => "Could not read or write the selected file.",

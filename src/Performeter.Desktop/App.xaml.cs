@@ -12,6 +12,9 @@ using Performeter.Desktop.SystemTools;
 using Performeter.Application.Developer;
 using Performeter.Infrastructure.Developer;
 using Performeter.Desktop.Developer;
+using Performeter.Application.Clients;
+using Performeter.Infrastructure.Clients;
+using Performeter.Desktop.Clients;
 using Performeter.Desktop.Shell;
 using Performeter.Desktop.Monitoring;
 using Performeter.Infrastructure.Diagnostics;
@@ -66,6 +69,13 @@ public partial class App : System.Windows.Application
                 .AddSingleton<Screen, LogViewer>()
                 .AddSingleton<Screen, Repositories>()
                 .AddSingleton<Screen, Workspaces>()
+                .AddSingleton<IWebClient, WebClient>()
+                .AddSingleton<IGrpcClient, GrpcClient>()
+                .AddSingleton<IContainerClient, DockerClient>()
+                .AddSingleton<Screen, Containers>()
+                .AddSingleton<Screen, Rest>()
+                .AddSingleton<Screen, Grpc>()
+                .AddSingleton<Screen, Assistant>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions
