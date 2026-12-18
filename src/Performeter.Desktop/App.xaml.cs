@@ -3,7 +3,11 @@ using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
+using Performeter.Application.Monitoring;
+using Performeter.Infrastructure.Storage;
+using Performeter.Infrastructure.Monitoring;
 using Performeter.Desktop.Shell;
+using Performeter.Desktop.Monitoring;
 using Performeter.Infrastructure.Diagnostics;
 using Serilog;
 using Serilog.Core;
@@ -36,6 +40,14 @@ public partial class App : System.Windows.Application
             logger = LocalFileLogging.Create(Path.Combine(localAppData, "Performeter", "Logs"));
             serviceProvider = new ServiceCollection()
                 .AddSingleton<ILogger>(logger)
+                .AddSingleton(new LocalDatabase(Path.Combine(localAppData, "Performeter", "performeter.db")))
+                .AddSingleton<IHistory>(provider => provider.GetRequiredService<LocalDatabase>())
+                .AddSingleton<ISampler, WindowsSampler>()
+                .AddSingleton<MonitoringSession>()
+                .AddSingleton<Overview>()
+                .AddSingleton<Alerts>()
+                .AddSingleton<Screen>(provider => provider.GetRequiredService<Overview>())
+                .AddSingleton<Screen>(provider => provider.GetRequiredService<Alerts>())
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions
