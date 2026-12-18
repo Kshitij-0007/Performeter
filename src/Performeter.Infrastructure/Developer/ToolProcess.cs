@@ -12,11 +12,8 @@ internal static class ToolProcess
     public static async Task<ToolResult> RunAsync(string tool, IEnumerable<string> arguments,
         CancellationToken token, string? input = null, string? directory = null)
     {
-        var executable = (Environment.GetEnvironmentVariable("PATH") ?? "")
-            .Split(Path.PathSeparator).Select(folder => folder.Trim().Trim('"'))
-            .Where(Path.IsPathFullyQualified)
-            .Select(folder => Path.Combine(folder, tool + ".exe"))
-            .FirstOrDefault(File.Exists) ?? throw new InvalidOperationException($"Install {tool} and add it to PATH.");
+        var bundled = Path.Combine(AppContext.BaseDirectory, "tools", "grpcurl.exe");
+        var executable = tool == "grpcurl" && File.Exists(bundled) ? bundled : FindExecutable(tool);
 
         var start = new ProcessStartInfo(executable)
         {
@@ -64,6 +61,13 @@ internal static class ToolProcess
             throw new TimeoutException($"{tool} took longer than one minute.");
         }
     }
+
+    private static string FindExecutable(string tool) =>
+        (Environment.GetEnvironmentVariable("PATH") ?? "")
+            .Split(Path.PathSeparator).Select(folder => folder.Trim().Trim('"'))
+            .Where(Path.IsPathFullyQualified)
+            .Select(folder => Path.Combine(folder, tool + ".exe"))
+            .FirstOrDefault(File.Exists) ?? throw new InvalidOperationException($"Install {tool} and add it to PATH.");
 
     private static async Task<string> ReadAsync(StreamReader reader, CancellationToken token)
     {

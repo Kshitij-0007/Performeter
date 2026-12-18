@@ -50,7 +50,7 @@
                     <TextBox Style="{StaticResource Editor}" Text="{Binding Body, UpdateSourceTrigger=PropertyChanged}" Height="115"/>
                 </StackPanel>
                 <ContentPresenter DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource Run}"/>
-                <TextBlock DockPanel.Dock="Top" Text="Response · requires grpcurl and server reflection" Style="{StaticResource Sub}" Margin="0,0,0,8"/>
+                <TextBlock DockPanel.Dock="Top" Text="Response · requires server reflection" Style="{StaticResource Sub}" Margin="0,0,0,8"/>
                 <TextBox Style="{StaticResource Editor}" Text="{Binding Response, Mode=OneWay}" IsReadOnly="True"/>
             </DockPanel>
         </Border>

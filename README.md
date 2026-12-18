@@ -1,12 +1,35 @@
 # Performeter
 
-Performeter is a native Windows desktop application for system performance monitoring and developer productivity. The roadmap includes performance metrics, processes, ports, application logs, and local Git repositories. Phase 1 delivers the application shell and development foundation. Standalone distribution through Inno Setup is planned for a later milestone.
+Performeter is a native Windows desktop toolkit for monitoring a workstation and working with local projects. It runs as the signed-in user. The x64 installer and portable ZIP include the .NET 10 desktop runtime and grpcurl.
 
-## Build and run locally
+## Run a packaged build
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) for your Windows architecture. Use a Windows 10 or Windows 11 release listed in the [.NET 10 operating system support matrix](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md). Dependency restore requires access to NuGet.org or a package cache with the required dependencies. An IDE is optional.
+Run `Performeter-Setup-win-x64.exe` for a per-user installation, or extract the entire `Performeter-portable-win-x64.zip` and open `Performeter.exe`. The portable build stores data under the current Windows user profile. Both options target Windows x64. See the [supported Windows versions for .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md).
 
-From the repository root, run the following in PowerShell.
+## Tools
+
+| Screen | How to use it |
+| --- | --- |
+| Overview | Inspect CPU, physical memory, the busiest GPU engine, disk active time and network throughput. Select a range from one minute to 24 hours. Missing counters display a dash. Network totals cover active adapters except loopback and tunnels. |
+| Alerts | Save percentage limits. After three consecutive high readings, a banner appears across the app. Each metric rearms on recovery. A zero threshold disables it. The screen lists up to 200 events from the current session. |
+| Processes | Search by name or PID, filter, and sort by a column heading. CPU usage requires two readings and access to CPU time. Pause live updates to keep the table still. |
+| Ports | Inspect IPv4 and IPv6 TCP connections, listeners and bound UDP sockets. Ending an owner from this screen ends its entire process after confirmation. |
+| Services | Search, filter, start or stop Windows services. Windows enforces the current account's access rights. Stopping dependent services automatically is disabled. |
+| Logs | Add one or more UTF-8 files and select a source. Live updates follow the selected file. Filter by text or severity. The view reads the last 512 KiB and shows up to 2,000 recent lines, newest first. |
+| Repositories | Add trusted working-tree roots. View the branch, changes and 50 recent commits. Confirm fetch, fast-forward-only pull or push. Requires Git on PATH with the upstream and authentication already configured. |
+| Workspaces | Save development folders and open them or their immediate subfolders in File Explorer. Forget removes a saved path from the list. |
+| Containers | List, start, stop or restart containers in the current Docker context. Requires the Docker CLI on PATH and a running engine. |
+| REST client | Send HTTP requests with optional headers and a UTF-8 body. The default body media type is JSON. View status, time, headers and up to 1 MiB of response text. Redirects are displayed directly. |
+| gRPC client | Enter a host and port. Leave the RPC empty to list reflected services, or enter `package.Service/Method` and a JSON message. TLS is enabled by default. The server must support reflection. |
+| Local assistant | Start LM Studio's local server, load a model, then enter its numeric loopback URL ending in `/v1/chat/completions` and model identifier. Optional environment variables `PERFORMETER_LM_ENDPOINT` and `PERFORMETER_LM_MODEL` prefill these fields. The last 20 chat messages supply context. |
+
+## Local data
+
+Performeter samples approximately every two seconds while running. SQLite stores one reading about every ten seconds, with 24-hour retention, in `%LOCALAPPDATA%\Performeter\performeter.db`. It also stores alert limits and the paths you save. Log contents, chat messages and request bodies stay in memory. Serilog writes rolling diagnostics to `%LOCALAPPDATA%\Performeter\Logs`. Uninstalling preserves user data.
+
+## Build and test
+
+Use Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), Git and NuGet access. The development build resolves [grpcurl](https://github.com/fullstorydev/grpcurl) through PATH. From the repository root in PowerShell, run
 
 ```powershell
 dotnet restore Performeter.sln
@@ -15,16 +38,22 @@ dotnet test Performeter.sln --no-build
 dotnet run --project src/Performeter.Desktop --no-build
 ```
 
-Running the desktop project opens the WPF shell in an interactive Windows session. The application writes rolling JSON logs to `%LOCALAPPDATA%\Performeter\Logs`.
+The xUnit suite exercises monitoring and retention, alert behavior, Windows sockets, process safety, log handling, saved locations, Git inspection and client validation. Run on Windows for the operating system checks.
 
-## Solution layout
+## Build the installer and portable ZIP
 
-| Project | Responsibility |
-| --- | --- |
-| `Performeter.Core` | Domain models and rules |
-| `Performeter.Application` | Use cases and interfaces for infrastructure |
-| `Performeter.Infrastructure` | File logging and future operating system and persistence adapters |
-| `Performeter.Desktop` | WPF views, view models, app lifecycle, and dependency injection |
-| `Performeter.Tests` | xUnit tests for the application layers |
+Install [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads) and put its compiler on PATH or specify its location. Run from the root with PowerShell.
 
-Desktop references Application and Infrastructure. Infrastructure references Application, and Application references Core. Core has no project dependencies. Desktop resolves the main window and its view model through Microsoft.Extensions.DependencyInjection.
+```powershell
+./installer/Build.ps1 -Compiler 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+```
+
+The script publishes a self-contained Release build, verifies the pinned Windows grpcurl archive against its SHA-256 digest, bundles the executable with its license, and writes both distributions to `artifacts/`. To reuse a downloaded archive, pass `-GrpcurlArchive` with the path to `grpcurl_1.9.4_windows_x86_64.zip`.
+
+## Architecture
+
+- **Core** owns domain records, alert detection, log classification and process policy.
+- **Application** defines the system and developer tool contracts and coordinates sampling, retention and alerts.
+- **Infrastructure** implements Windows APIs, SQLite migrations, external clients and Serilog file logging.
+- **Desktop** composes services with Microsoft.Extensions.DependencyInjection. WPF views bind to MVVM view models. Sampling continues across screens while live tables refresh on demand.
+- **Tests** covers domain rules and infrastructure boundaries with xUnit.

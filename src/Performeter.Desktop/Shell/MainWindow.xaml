@@ -4,6 +4,20 @@
         Title="Performeter" Width="1230" Height="850" MinWidth="940" MinHeight="620"
         WindowStartupLocation="CenterScreen" Background="#F5F7FB" Foreground="{StaticResource Ink}"
         FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Icon>
+        <DrawingImage>
+            <DrawingImage.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="#3666EF">
+                        <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,34,34" RadiusX="9" RadiusY="9"/></GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                    <GeometryDrawing Geometry="M 5,18 L 11,18 15,9 19,25 23,15 25,18 29,18">
+                        <GeometryDrawing.Pen><Pen Brush="White" Thickness="3" LineJoin="Round"/></GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingImage.Drawing>
+        </DrawingImage>
+    </Window.Icon>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="206"/>
@@ -28,6 +42,7 @@
                 <ListBox.ItemContainerStyle>
                     <Style TargetType="ListBoxItem">
                         <Setter Property="Foreground" Value="#C5D1E6"/>
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
                         <Setter Property="Cursor" Value="Hand"/>
                         <Setter Property="Template">
                             <Setter.Value>
