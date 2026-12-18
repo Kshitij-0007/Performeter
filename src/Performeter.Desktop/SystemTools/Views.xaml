@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Performeter.Desktop.SystemTools">
+    <DataTemplate DataType="{x:Type vm:Processes}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Margin="10,0,0,0" Width="155"/>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=160}" AutomationProperties.Name="Search Processes"/>
+                </DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                    <CheckBox Content="Live updates" IsChecked="{Binding Live}" VerticalAlignment="Center"/>
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="12,0"/>
+                    <TextBlock Text="{Binding View.Count, StringFormat={}{0} results}" Style="{StaticResource Sub}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="End process…" Command="{Binding EndCommand}" Style="{StaticResource Danger}"/>
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding SelectedRow}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Owner.Name}" Width="3*"/>
+                        <DataGridTextColumn Header="PID" Binding="{Binding Owner.Id}" Width="*"/>
+                        <DataGridTextColumn Header="CPU (%)" Binding="{Binding Cpu, StringFormat=N1, TargetNullValue=—}" Width="*"/>
+                        <DataGridTextColumn Header="Memory (MiB)" Binding="{Binding MemoryMiB, StringFormat=N1, TargetNullValue=—}" Width="1.4*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Ports}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Margin="10,0,0,0" Width="155"/>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=160}" AutomationProperties.Name="Search Ports"/>
+                </DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                    <CheckBox Content="Live updates" IsChecked="{Binding Live}" VerticalAlignment="Center"/>
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="12,0"/>
+                    <TextBlock Text="{Binding View.Count, StringFormat={}{0} results}" Style="{StaticResource Sub}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="End process…" Command="{Binding EndCommand}" Style="{StaticResource Danger}"/>
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding SelectedRow}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="78"/>
+                        <DataGridTextColumn Header="Local IP" Binding="{Binding Address}" Width="1.35*"/>
+                        <DataGridTextColumn Header="Port" Binding="{Binding Port}" Width="65"/>
+                        <DataGridTextColumn Header="Remote" Binding="{Binding Remote}" Width="1.6*"/>
+                        <DataGridTextColumn Header="State" Binding="{Binding State}" Width="107"/>
+                        <DataGridTextColumn Header="Process" Binding="{Binding Owner.Name}" Width="1.5*"/>
+                        <DataGridTextColumn Header="PID" Binding="{Binding Owner.Id}" Width="68"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Services}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Margin="10,0,0,0" Width="155"/>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=160}" AutomationProperties.Name="Search Services"/>
+                </DockPanel>
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                    <CheckBox Content="Live updates" IsChecked="{Binding Live}" VerticalAlignment="Center"/>
+                    <Button Content="Refresh" Command="{Binding RefreshCommand}" Margin="12,0"/>
+                    <TextBlock Text="{Binding View.Count, StringFormat={}{0} results}" Style="{StaticResource Sub}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Start" Command="{Binding ChangeCommand}" CommandParameter="Start" Margin="0,0,8,0"/>
+                        <Button Content="Stop" Command="{Binding ChangeCommand}" CommandParameter="Stop" Style="{StaticResource Danger}"/>
+                    </StackPanel>
+                </DockPanel>
+                <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding SelectedRow}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Display name" Binding="{Binding DisplayName}" Width="2*"/>
+                        <DataGridTextColumn Header="Service" Binding="{Binding Name}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding State}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

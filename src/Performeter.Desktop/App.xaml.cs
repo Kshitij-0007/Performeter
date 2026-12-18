@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Performeter.Application.Monitoring;
 using Performeter.Infrastructure.Storage;
 using Performeter.Infrastructure.Monitoring;
+using Performeter.Application.SystemTools;
+using Performeter.Infrastructure.SystemTools;
+using Performeter.Desktop.SystemTools;
 using Performeter.Desktop.Shell;
 using Performeter.Desktop.Monitoring;
 using Performeter.Infrastructure.Diagnostics;
@@ -47,6 +50,12 @@ public partial class App : System.Windows.Application
                 .AddSingleton<Overview>()
                 .AddSingleton<Alerts>()
                 .AddSingleton<Screen>(provider => provider.GetRequiredService<Overview>())
+                .AddSingleton<IProcesses, WindowsProcesses>()
+                .AddSingleton<IPorts, WindowsPorts>()
+                .AddSingleton<IServices, WindowsServices>()
+                .AddSingleton<Screen, Processes>()
+                .AddSingleton<Screen, Ports>()
+                .AddSingleton<Screen, Services>()
                 .AddSingleton<Screen>(provider => provider.GetRequiredService<Alerts>())
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
