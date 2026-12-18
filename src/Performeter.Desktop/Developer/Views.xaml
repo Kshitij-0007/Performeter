@@ -1,0 +1,101 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Performeter.Desktop.Developer">
+    <DataTemplate x:Key="LocationBar">
+        <DockPanel Margin="0,0,0,16">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Busy}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DockPanel.Style>
+            <Button DockPanel.Dock="Left" Content="+ Add" Command="{Binding AddCommand}" Style="{StaticResource Primary}" Margin="0,0,10,0"/>
+            <Button DockPanel.Dock="Right" Content="Forget" Command="{Binding RemoveCommand}" Margin="10,0,0,0"
+                    ToolTip="Remove the saved path from Performeter"/>
+            <Button DockPanel.Dock="Right" Content="Refresh" Command="{Binding RefreshCommand}" Margin="10,0,0,0"/>
+            <ComboBox ItemsSource="{Binding Paths}" SelectedItem="{Binding SelectedPath}" ToolTip="{Binding SelectedPath}"
+                      AutomationProperties.Name="Saved paths" IsSynchronizedWithCurrentItem="False"/>
+        </DockPanel>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:LogViewer}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <ContentPresenter DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource LocationBar}"/>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                    <TextBlock Text="Search" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <CheckBox Content="Live updates" DockPanel.Dock="Right" IsChecked="{Binding Follow}" VerticalAlignment="Center"/>
+                    <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" Margin="12,0" Width="125"/>
+                    <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=180}" AutomationProperties.Name="Search log"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Add UTF-8 log files to follow the latest 2,000 lines per file, newest first."
+                           Style="{StaticResource Sub}" Margin="0,0,0,10"/>
+                <TextBox DockPanel.Dock="Bottom" Text="{Binding SelectedItem.Text, ElementName=LogTable, Mode=OneWay}" IsReadOnly="True"
+                         Style="{StaticResource Editor}" Height="90" Margin="0,12,0,0"/>
+                <DataGrid x:Name="LogTable" ItemsSource="{Binding Entries}" SelectionUnit="FullRow">
+                    <DataGrid.RowStyle>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Level}" Value="Error"><Setter Property="Background" Value="#FFECEC"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Level}" Value="Warning"><Setter Property="Background" Value="#FFF7E6"/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.RowStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="92"/>
+                        <DataGridTextColumn Header="Message" Binding="{Binding Text}" FontFamily="Consolas"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Repositories}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <ContentPresenter DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource LocationBar}"/>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,18">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <Button Content="Fetch" Command="{Binding GitCommand}" CommandParameter="Fetch"/>
+                        <Button Content="Pull" Command="{Binding GitCommand}" CommandParameter="Pull" Margin="8,0"/>
+                        <Button Content="Push" Command="{Binding GitCommand}" CommandParameter="Push"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Heading}" Text="{Binding Repository.Branch, TargetNullValue=Choose a repository, FallbackValue=Choose a repository}"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Repository.Branch}"/>
+                </DockPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="2*"/>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="3*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Working tree" Style="{StaticResource Sub}" Margin="0,0,0,8"/>
+                    <TextBox Grid.Row="1" Style="{StaticResource Editor}" Text="{Binding Repository.Changes, Mode=OneWay}" IsReadOnly="True"/>
+                    <TextBlock Grid.Row="2" Text="Recent commits" Style="{StaticResource Sub}" Margin="0,14,0,8"/>
+                    <TextBox Grid.Row="3" Style="{StaticResource Editor}" Text="{Binding Repository.History, Mode=OneWay}" IsReadOnly="True"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Workspaces}">
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <ContentPresenter DockPanel.Dock="Top" Content="{Binding}" ContentTemplate="{StaticResource LocationBar}"/>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Content="Open workspace" Command="{Binding OpenCommand}" CommandParameter="{Binding SelectedPath}"/>
+                    <TextBlock Text="Project folders" Style="{StaticResource Heading}"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Sub}" Text="Add a development folder to open its projects in File Explorer." Margin="0,0,0,15"/>
+                <ListBox ItemsSource="{Binding Folders}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         HorizontalContentAlignment="Stretch">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="6">
+                                <Button DockPanel.Dock="Right" Content="Open" Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"/>
+                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </DataTemplate>
+</ResourceDictionary>

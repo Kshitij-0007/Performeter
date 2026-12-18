@@ -7,6 +7,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Shell/Theme.xaml"/>
                 <ResourceDictionary Source="Monitoring/Views.xaml"/>
+                <ResourceDictionary Source="Developer/Views.xaml"/>
                 <ResourceDictionary Source="SystemTools/Views.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

@@ -9,6 +9,9 @@ using Performeter.Infrastructure.Monitoring;
 using Performeter.Application.SystemTools;
 using Performeter.Infrastructure.SystemTools;
 using Performeter.Desktop.SystemTools;
+using Performeter.Application.Developer;
+using Performeter.Infrastructure.Developer;
+using Performeter.Desktop.Developer;
 using Performeter.Desktop.Shell;
 using Performeter.Desktop.Monitoring;
 using Performeter.Infrastructure.Diagnostics;
@@ -57,6 +60,12 @@ public partial class App : System.Windows.Application
                 .AddSingleton<Screen, Ports>()
                 .AddSingleton<Screen, Services>()
                 .AddSingleton<Screen>(provider => provider.GetRequiredService<Alerts>())
+                .AddSingleton<ILocations>(provider => provider.GetRequiredService<LocalDatabase>())
+                .AddSingleton<ILogReader, LogReader>()
+                .AddSingleton<IRepositoryClient, GitClient>()
+                .AddSingleton<Screen, LogViewer>()
+                .AddSingleton<Screen, Repositories>()
+                .AddSingleton<Screen, Workspaces>()
                 .AddSingleton<MainWindowViewModel>()
                 .AddSingleton<MainWindow>()
                 .BuildServiceProvider(new ServiceProviderOptions

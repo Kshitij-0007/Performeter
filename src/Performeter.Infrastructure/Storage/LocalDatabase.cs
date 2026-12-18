@@ -1,10 +1,11 @@
 using Microsoft.Data.Sqlite;
+using Performeter.Application.Developer;
 using Performeter.Application.Monitoring;
 using Performeter.Core.Monitoring;
 
 namespace Performeter.Infrastructure.Storage;
 
-public sealed partial class LocalDatabase(string path) : IHistory
+public sealed partial class LocalDatabase(string path) : IHistory, ILocations
 {
     private readonly Lock migrationLock = new();
     private bool initialized;
@@ -53,6 +54,16 @@ public sealed partial class LocalDatabase(string path) : IHistory
                     id INTEGER PRIMARY KEY CHECK(id = 1), cpu INTEGER, memory INTEGER,
                     gpu INTEGER, disk INTEGER);
                 PRAGMA user_version = 1;
+                """;
+            command.ExecuteNonQuery();
+        }
+        if (version < 2)
+        {
+            command.CommandText = """
+                CREATE TABLE locations (
+                    kind TEXT NOT NULL, path TEXT NOT NULL COLLATE NOCASE,
+                    PRIMARY KEY(kind, path));
+                PRAGMA user_version = 2;
                 """;
             command.ExecuteNonQuery();
         }
