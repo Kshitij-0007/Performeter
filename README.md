@@ -2,11 +2,13 @@
 
 Performeter is a native Windows desktop toolkit for monitoring a workstation and working with local projects. It runs as the signed-in user. All three Windows x64 packages include the .NET 10 desktop runtime and grpcurl.
 
-## Run a packaged build
+## Download for Windows x64
 
-- **Standalone** — Double-click `Performeter.exe`. You can copy this file alone. On first launch the runtime extracts its files into a local cache.
-- **Installer** — Run `Performeter-Setup-win-x64.exe` for a per-user installation with Start menu shortcuts.
-- **Portable ZIP** — Extract the entire `Performeter-portable-win-x64.zip` and open the enclosed `Performeter.exe`. Keep the extracted files together.
+- **[Download Performeter.exe](https://github.com/Kshitij-0007/Performeter/releases/latest/download/Performeter.exe)** — Double-click this file to run without installing. On first launch the runtime extracts its files into a local cache.
+- [Windows installer](https://github.com/Kshitij-0007/Performeter/releases/latest/download/Performeter-Setup-win-x64.exe) — Install for the current user with a Start menu shortcut.
+- [Portable ZIP](https://github.com/Kshitij-0007/Performeter/releases/latest/download/Performeter-portable-win-x64.zip) — Extract the entire archive and open the enclosed `Performeter.exe`. Keep the extracted files together.
+
+See the [latest release](https://github.com/Kshitij-0007/Performeter/releases/latest) for release notes and SHA-256 checksums.
 
 All three builds use the same data in your Windows profile. See the [supported Windows versions for .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md).
 
