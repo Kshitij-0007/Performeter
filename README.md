@@ -1,10 +1,14 @@
 # Performeter
 
-Performeter is a native Windows desktop toolkit for monitoring a workstation and working with local projects. It runs as the signed-in user. The x64 installer and portable ZIP include the .NET 10 desktop runtime and grpcurl.
+Performeter is a native Windows desktop toolkit for monitoring a workstation and working with local projects. It runs as the signed-in user. All three Windows x64 packages include the .NET 10 desktop runtime and grpcurl.
 
 ## Run a packaged build
 
-Run `Performeter-Setup-win-x64.exe` for a per-user installation, or extract the entire `Performeter-portable-win-x64.zip` and open `Performeter.exe`. The portable build stores data under the current Windows user profile. Both options target Windows x64. See the [supported Windows versions for .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md).
+- **Standalone** — Double-click `Performeter.exe`. You can copy this file alone. On first launch the runtime extracts its files into a local cache.
+- **Installer** — Run `Performeter-Setup-win-x64.exe` for a per-user installation with Start menu shortcuts.
+- **Portable ZIP** — Extract the entire `Performeter-portable-win-x64.zip` and open the enclosed `Performeter.exe`. Keep the extracted files together.
+
+All three builds use the same data in your Windows profile. See the [supported Windows versions for .NET 10](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md).
 
 ## Tools
 
@@ -40,15 +44,21 @@ dotnet run --project src/Performeter.Desktop --no-build
 
 The xUnit suite exercises monitoring and retention, alert behavior, Windows sockets, process safety, log handling, saved locations, Git inspection and client validation. Run on Windows for the operating system checks.
 
-## Build the installer and portable ZIP
+## Package for Windows
 
-Install [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads) and put its compiler on PATH or specify its location. Run from the root with PowerShell.
+To build only the standalone `artifacts/Performeter.exe` with the .NET 10 SDK, run this in PowerShell from the repository root.
+
+```powershell
+./installer/Build.ps1 -StandaloneOnly
+```
+
+To produce all three packages, install [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads) and put its compiler on PATH or specify its location.
 
 ```powershell
 ./installer/Build.ps1 -Compiler 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
 ```
 
-The script publishes a self-contained Release build, verifies the pinned Windows grpcurl archive against its SHA-256 digest, bundles the executable with its license, and writes both distributions to `artifacts/`. To reuse a downloaded archive, pass `-GrpcurlArchive` with the path to `grpcurl_1.9.4_windows_x86_64.zip`.
+The script publishes self-contained Release builds, verifies the pinned Windows grpcurl archive against its SHA-256 digest, bundles the executable with its license, and writes the packages to `artifacts/`. To reuse a downloaded archive, pass `-GrpcurlArchive` with the path to `grpcurl_1.9.4_windows_x86_64.zip`.
 
 ## Architecture
 
