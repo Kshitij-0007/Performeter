@@ -1,4 +1,6 @@
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Performeter.Application.Monitoring;
 using Performeter.Core.Monitoring;
 using Performeter.Desktop.Shell;
@@ -6,17 +8,30 @@ using Serilog;
 
 namespace Performeter.Desktop.Monitoring;
 
-public sealed record Tile(string Label, string Icon, string Color, string Value, string Detail, Plot Plot);
-
-public sealed partial class Overview(MonitoringSession session, IHistory history, Alerts alerts, ILogger logger)
-    : Screen("Overview", "\uE80F", logger)
+public sealed partial class Overview(MonitoringSession session, IHistory history, IMonitorSettings settings,
+    Alerts alerts, ILogger logger) : Screen("Overview", "\uE80F", logger)
 {
     private readonly List<Sample> samples = [];
     private static readonly int[] Minutes = [1, 5, 60, 1440];
+    private static readonly Series[] TrafficLines =
+    [
+        new("Accent", item => item.Download),
+        new("Ink", item => item.Upload)
+    ];
+
+    public Tile[] Tiles { get; } =
+    [
+        new("CPU", "\uE950", new Series("Accent", item => item.Cpu), _ => "Processor time"),
+        new("MEMORY", "\uE964", new Series("Ink", item => item.Memory),
+            item => $"{item.Memory * item.TotalGiB / 100:N1} of {item.TotalGiB:N1} GiB"),
+        new("GPU", "\uE7F4", new Series("Amber", item => item.Gpu), _ => "Busiest engine"),
+        new("DISK", "\uEDA2", new Series("Steel", item => item.Disk), _ => "Active time")
+    ];
 
     public string[] Ranges { get; } = ["Last minute", "Last 5 minutes", "Last hour", "Last 24 hours"];
     [ObservableProperty] private int range;
-    [ObservableProperty] private Tile[] tiles = [];
+    [ObservableProperty] private MonitorView view = MonitorView.Gauges;
+    [ObservableProperty] private bool initialized;
     [ObservableProperty] private Plot? utilization;
     [ObservableProperty] private Plot? traffic;
     [ObservableProperty] private string download = "—";
@@ -27,7 +42,8 @@ public sealed partial class Overview(MonitoringSession session, IHistory history
     {
         try
         {
-            var saved = await Task.Run(() => history.ReadThresholds(), token);
+            View = await Task.Run(settings.ReadView, token);
+            var saved = await Task.Run(settings.ReadThresholds, token);
             alerts.Load(saved);
             samples.AddRange(await Task.Run(() => history.ReadSince(
                 DateTimeOffset.UtcNow - MonitoringSession.Retention), token));
@@ -35,8 +51,25 @@ public sealed partial class Overview(MonitoringSession session, IHistory history
         finally
         {
             if (!alerts.Ready) alerts.Load(new Thresholds());
+            Initialized = true;
         }
     });
+
+    [RelayCommand]
+    private async Task SelectViewAsync(MonitorView mode)
+    {
+        if (mode == View) return;
+        View = mode;
+        try
+        {
+            await Task.Run(() => settings.SaveView(mode));
+        }
+        catch (IOException error)
+        {
+            Logger.Warning(error, "Could not save monitor view");
+            Status = "This view is active for this session only.";
+        }
+    }
 
     public Task SampleAsync() => RunAsync(async token =>
     {
@@ -62,30 +95,11 @@ public sealed partial class Overview(MonitoringSession session, IHistory history
         var duration = TimeSpan.FromMinutes(Minutes[Range]);
         var start = current.Time - duration;
         var slice = samples.Where(point => point.Time >= start).ToArray();
-        var cpu = new Series("#3564ED", item => item.Cpu);
-        var ram = new Series("#08A38B", item => item.Memory);
-        var gpu = new Series("#9362E3", item => item.Gpu);
-        var disk = new Series("#E88832", item => item.Disk);
+        Utilization = new Plot(slice, start, duration, Tiles.Select(tile => tile.Series).ToArray(), 100);
+        foreach (var tile in Tiles) tile.Update(current, Utilization);
 
-        Tiles =
-        [
-            Card("CPU", "\uE950", cpu, "Processor time"),
-            Card("Memory", "\uE964", ram, $"{current.Memory * current.TotalGiB / 100:N1} of {current.TotalGiB:N1} GiB"),
-            Card("GPU", "\uE7F4", gpu, "Busiest engine"),
-            Card("Disk", "\uEDA2", disk, "Active time")
-        ];
-        Utilization = new Plot(slice, start, duration, [cpu, ram, gpu, disk], 100);
         var peak = slice.Max(point => Math.Max(point.Download ?? 0, point.Upload ?? 0));
-        Traffic = new Plot(slice, start, duration,
-            [new Series(cpu.Color, item => item.Download), new Series(ram.Color, item => item.Upload)],
-            Math.Max(1024, peak * 1.1), true);
-
-        Tile Card(string label, string icon, Series series, string detail)
-        {
-            var value = series.Select(current);
-            return new Tile(label, icon, series.Color, value is null ? "—" : $"{value:N1}%",
-                value is null ? "Waiting for counter" : detail, new Plot(slice, start, duration, [series], 100));
-        }
+        Traffic = new Plot(slice, start, duration, TrafficLines, Math.Max(1024, peak * 1.1), true);
     }
 
     public static string Rate(double? bytes) => bytes switch

@@ -5,7 +5,7 @@ using Performeter.Core.Monitoring;
 
 namespace Performeter.Infrastructure.Storage;
 
-public sealed partial class LocalDatabase(string path) : IHistory, ILocations
+public sealed partial class LocalDatabase(string path) : IHistory, IMonitorSettings, ILocations
 {
     private readonly Lock migrationLock = new();
     private bool initialized;
@@ -67,6 +67,16 @@ public sealed partial class LocalDatabase(string path) : IHistory, ILocations
                 """;
             command.ExecuteNonQuery();
         }
+        if (version < 3)
+        {
+            command.CommandText = """
+                CREATE TABLE monitor_view (
+                    id INTEGER PRIMARY KEY CHECK(id = 1),
+                    mode TEXT NOT NULL CHECK(mode IN ('Gauges', 'Charts')));
+                PRAGMA user_version = 3;
+                """;
+            command.ExecuteNonQuery();
+        }
         transaction.Commit();
     }
 
@@ -120,6 +130,31 @@ public sealed partial class LocalDatabase(string path) : IHistory, ILocations
         return samples;
 
         double? Value(int column) => reader.IsDBNull(column) ? null : reader.GetDouble(column);
+    }
+
+    public MonitorView ReadView()
+    {
+        using var connection = Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT mode FROM monitor_view WHERE id = 1";
+        return command.ExecuteScalar() is "Charts" ? MonitorView.Charts : MonitorView.Gauges;
+    }
+
+    public void SaveView(MonitorView view)
+    {
+        if (!Enum.IsDefined(view)) throw new ArgumentOutOfRangeException(nameof(view));
+        try
+        {
+            using var connection = Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "INSERT OR REPLACE INTO monitor_view VALUES (1, $mode)";
+            command.Parameters.AddWithValue("$mode", view.ToString());
+            command.ExecuteNonQuery();
+        }
+        catch (SqliteException error)
+        {
+            throw new IOException("Unable to save the monitor view.", error);
+        }
     }
 
     public Thresholds ReadThresholds()

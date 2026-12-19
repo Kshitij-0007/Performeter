@@ -51,6 +51,7 @@ public partial class App : System.Windows.Application
                 .AddSingleton<ILogger>(logger)
                 .AddSingleton(new LocalDatabase(Path.Combine(localAppData, "Performeter", "performeter.db")))
                 .AddSingleton<IHistory>(provider => provider.GetRequiredService<LocalDatabase>())
+                .AddSingleton<IMonitorSettings>(provider => provider.GetRequiredService<LocalDatabase>())
                 .AddSingleton<ISampler, WindowsSampler>()
                 .AddSingleton<MonitoringSession>()
                 .AddSingleton<Overview>()

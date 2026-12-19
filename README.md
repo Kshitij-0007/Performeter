@@ -10,7 +10,7 @@ Run `Performeter-Setup-win-x64.exe` for a per-user installation, or extract the 
 
 | Screen | How to use it |
 | --- | --- |
-| Overview | Inspect CPU, physical memory, the busiest GPU engine, disk active time and network throughput. Select a range from one minute to 24 hours. Missing counters display a dash. Network totals cover active adapters except loopback and tunnels. |
+| Overview | Switch between **Gauges** and **Charts**. The app remembers your choice. Dials show current CPU, physical memory, busiest GPU engine and disk active time as percentages. The history range controls the averages, peaks and graphs. Missing counters display a dash. Network totals cover active adapters except loopback and tunnels. |
 | Alerts | Save percentage limits. After three consecutive high readings, a banner appears across the app. Each metric rearms on recovery. A zero threshold disables it. The screen lists up to 200 events from the current session. |
 | Processes | Search by name or PID, filter, and sort by a column heading. CPU usage requires two readings and access to CPU time. Pause live updates to keep the table still. |
 | Ports | Inspect IPv4 and IPv6 TCP connections, listeners and bound UDP sockets. Ending an owner from this screen ends its entire process after confirmation. |

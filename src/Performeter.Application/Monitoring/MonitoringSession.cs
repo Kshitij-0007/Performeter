@@ -11,6 +11,14 @@ public interface IHistory
 {
     List<Sample> ReadSince(DateTimeOffset since);
     void Record(Sample sample, DateTimeOffset cutoff);
+}
+
+public enum MonitorView { Gauges, Charts }
+
+public interface IMonitorSettings
+{
+    MonitorView ReadView();
+    void SaveView(MonitorView view);
     Thresholds ReadThresholds();
     void SaveThresholds(Thresholds thresholds);
 }

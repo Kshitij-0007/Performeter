@@ -14,7 +14,9 @@ public abstract partial class Screen(string title, string icon, ILogger logger) 
     private CancellationTokenSource? operation;
     private Task running = Task.CompletedTask;
 
+    protected ILogger Logger { get; } = logger;
     public string Title { get; } = title;
+    public string Heading { get; } = title.ToUpperInvariant();
     public string Icon { get; } = icon;
     public virtual bool AutoRefresh => false;
     public virtual Task RefreshAsync() => Task.CompletedTask;
@@ -43,7 +45,7 @@ public abstract partial class Screen(string title, string icon, ILogger logger) 
         catch (Exception error)
         {
             // Requests, Git errors and paths can contain credentials. Log only the failure category.
-            logger.Warning("{Tool} failed with {ErrorType}", Title, error.GetType().Name);
+            Logger.Warning("{Tool} failed with {ErrorType}", Title, error.GetType().Name);
             Status = error switch
             {
                 InvalidOperationException or ArgumentException or TimeoutException => error.Message,

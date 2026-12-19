@@ -55,6 +55,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         lifetime.Cancel();
         await Task.WhenAll(Screens.Select(page => page.StopAsync()).Append(loop ?? Task.CompletedTask));
+        if (overview.SelectViewCommand.ExecutionTask is { } saveView) await saveView;
         lifetime.Dispose();
     }
 }

@@ -1,3 +1,4 @@
+using Performeter.Application.Monitoring;
 using Performeter.Core.Monitoring;
 using Performeter.Infrastructure.Storage;
 using Performeter.Infrastructure.Monitoring;
@@ -39,6 +40,36 @@ public sealed class MonitoringTests
             Assert.Equal(later, Assert.Single(reopened.ReadSince(DateTimeOffset.UnixEpoch)));
             Assert.Equal(0, reopened.ReadThresholds().Cpu);
             Assert.Throws<ArgumentOutOfRangeException>(() => db.SaveThresholds(new Thresholds(101)));
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
+    public void ExistingProfilesDefaultToGaugesAndRetainTheirSelectedView()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={file}"))
+            {
+                connection.Open();
+                using var command = connection.CreateCommand();
+                command.CommandText = "PRAGMA user_version = 2";
+                command.ExecuteNonQuery();
+            }
+
+            var database = new LocalDatabase(file);
+            Assert.Equal(MonitorView.Gauges, database.ReadView());
+            database.SaveView(MonitorView.Charts);
+            var reopened = new LocalDatabase(file);
+            Assert.Equal(MonitorView.Charts, reopened.ReadView());
+            Assert.Throws<ArgumentOutOfRangeException>(() => reopened.SaveView((MonitorView)42));
+            reopened.SaveView(MonitorView.Gauges);
+            Assert.Equal(MonitorView.Gauges, database.ReadView());
         }
         finally
         {

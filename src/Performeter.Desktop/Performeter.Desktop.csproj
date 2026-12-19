@@ -4,8 +4,14 @@
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <AssemblyName>Performeter</AssemblyName>
+    <Version>1.1.0</Version>
     <RootNamespace>Performeter.Desktop</RootNamespace>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Fonts/*.ttf" />
+    <None Update="Fonts/OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Performeter.Application/Performeter.Application.csproj" />

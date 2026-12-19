@@ -5,7 +5,10 @@ using Performeter.Core.Monitoring;
 
 namespace Performeter.Desktop.Monitoring;
 
-public sealed record Series(string Color, Func<Sample, double?> Select);
+public sealed record Series(string BrushKey, Func<Sample, double?> Select)
+{
+    public Brush Stroke => (Brush)System.Windows.Application.Current.FindResource(BrushKey);
+}
 public sealed record Plot(Sample[] Samples, DateTimeOffset Start, TimeSpan Duration,
     Series[] Lines, double Maximum, bool Network = false);
 
@@ -34,7 +37,7 @@ public sealed class PlotView : FrameworkElement
 
         if (!Compact)
         {
-            var grid = new Pen(new SolidColorBrush(Color.FromRgb(231, 236, 244)), 1);
+            var grid = new Pen((Brush)FindResource("Line"), 1);
             for (int tick = 0; tick <= 4; tick++)
             {
                 var y = top + tick * height / 4;
@@ -55,7 +58,7 @@ public sealed class PlotView : FrameworkElement
 
         foreach (var line in plot.Lines)
         {
-            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(line.Color));
+            var brush = line.Stroke;
             var geometry = new StreamGeometry();
             Point? end = null;
             DateTimeOffset? previous = null;
@@ -89,7 +92,7 @@ public sealed class PlotView : FrameworkElement
         void Label(string text, double x, double y)
         {
             var label = new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI"), 11, Brushes.SlateGray, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                new Typeface("Consolas"), 12, (Brush)FindResource("Muted"), VisualTreeHelper.GetDpi(this).PixelsPerDip);
             context.DrawText(label, new Point(x, y));
         }
     }

@@ -36,8 +36,8 @@
                     <DataGrid.RowStyle>
                         <Style TargetType="DataGridRow">
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding Level}" Value="Error"><Setter Property="Background" Value="#FFECEC"/></DataTrigger>
-                                <DataTrigger Binding="{Binding Level}" Value="Warning"><Setter Property="Background" Value="#FFF7E6"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Level}" Value="Error"><Setter Property="Background" Value="#492222"/></DataTrigger>
+                                <DataTrigger Binding="{Binding Level}" Value="Warning"><Setter Property="Background" Value="#423016"/></DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </DataGrid.RowStyle>

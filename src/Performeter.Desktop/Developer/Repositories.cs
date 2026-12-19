@@ -6,7 +6,7 @@ using Serilog;
 namespace Performeter.Desktop.Developer;
 
 public sealed partial class Repositories(ILocations locations, IRepositoryClient client, ILogger logger)
-    : LocationsScreen("Repositories", "\uE8D5", LocationKind.Repository, locations, logger)
+    : LocationsScreen("Repositories", "\uE8CE", LocationKind.Repository, locations, logger)
 {
     [ObservableProperty] private RepositoryState? repository;
 

@@ -8,7 +8,7 @@ using Serilog;
 
 namespace Performeter.Desktop.Monitoring;
 
-public sealed partial class Alerts(IHistory history, ILogger logger) : Screen("Alerts", "\uEA8F", logger)
+public sealed partial class Alerts(IMonitorSettings settings, ILogger logger) : Screen("Alerts", "\uEA8F", logger)
 {
     [ObservableProperty] private string cpu = "";
     [ObservableProperty] private string memory = "";
@@ -52,7 +52,7 @@ public sealed partial class Alerts(IHistory history, ILogger logger) : Screen("A
         }
 
         var limits = new Thresholds(cpu, memory, gpu, disk);
-        await Task.Run(() => history.SaveThresholds(limits), token);
+        await Task.Run(() => settings.SaveThresholds(limits), token);
         Limits = limits;
         Status = "Alert thresholds saved.";
     });
